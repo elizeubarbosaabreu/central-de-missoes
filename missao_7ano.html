@@ -83,6 +83,7 @@ button.opcao.no{background:#ff9b9b;border-color:#fff}
 <main id="m"></main>
 <script src="aventura.js"></script>
 <script src="relatorio.js"></script>
+<script src="badge.js"></script>
 <script>
 // Missão: nome, [vídeos: id, título], resumos
 const M=[["Terra em movimento", [["", "Ciências Terra em movimento videoaula"]], ["Os continentes já estiveram unidos.", "Ondas gigantes, geralmente por abalos no fundo do mar."], [0, 1]], ["Atmosfera e classificação", [["", "Ciências Atmosfera e classificação videoaula"]], ["CFC destrói o ozônio; fotossíntese libera O₂.", "Reino, filo, classe, ordem, família, gênero, espécie."], [2, 3]], ["Ambientes", [["", "Ciências Ambientes videoaula"]], ["Semiárida; folhas reduzidas e raízes eficientes.", "Abaixo de cerca de 200 m quase não há luz para fotossíntese."], [4, 5]], ["Saúde e forças", [["", "Ciências Saúde e forças videoaula"]], ["Vacina previne; soro trata com anticorpos prontos.", "Pode deformar ou alterar o movimento."], [6, 7]], ["Calor e energia", [["", "Ciências Calor e energia videoaula"]], ["Metais conduzem; plástico e madeira isolam.", "Formados em milhões de anos; não renováveis."], [8, 9]]];
@@ -109,7 +110,6 @@ function home(){
  const n=document.getElementById("n");n.value=S.nome;n.oninput=()=>{S.nome=n.value;save()};
  M.forEach((x,i)=>{const lock=i>0&&!S.done.includes(i-1);btn(`${lock?"🔒":S.done.includes(i)?"✅":"▶"} ${x[0]}`,()=>mission(i),"",lock)});
  btn(`👑 Chefão: simulado final${S.best?" (recorde "+S.best+"/10)":""}`,boss,"go",S.done.length<5);
- if(window.RELATORIO)RELATORIO.adicionar(btn);
  btn("Recomeçar do zero",e=>{if(e.target.dataset.s){S={nome:"",xp:0,done:[],best:0,erros:{}};save();home()}else{e.target.dataset.s=1;e.target.textContent="Toque de novo para apagar o progresso"}},"");
 }
 // O YouTube exige referrer válido: incorpora via servidor local/http; em file:// mostra a capa
@@ -159,7 +159,7 @@ function estudo(i){
  const iniciar=btn("⚔️ Começar o desafio",()=>{
   let fila=mix(M[i][3].flatMap(k=>B[k])),total=fila.length,certas=0,erros=0;
   const step=()=>{
-   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");if(window.RELATORIO)RELATORIO.adicionar(btn);btn("🗺️ Voltar ao mapa",home,"");return}
+   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");if(window.BADGE)BADGE.adicionar(btn,{nome:S.nome,titulo:name,modulo:i+1,total:M.length,estrelas:erros?erros<3?2:1:3,xp:S.xp});btn("🗺️ Voltar ao mapa",home,"");return}
    const q=fila.shift();
    Q={at:total-fila.length,total};
    ask(q,`${certas}/${total} dominadas`,ok=>{if(ok){certas++;S.xp+=10;save()}else{erros++;fila.push(q)}step()});
@@ -203,7 +203,7 @@ function boss(){
  const temas=["Deriva continental", "Tsunamis", "Atmosfera", "Classificação", "Caatinga", "Mar profundo", "Vacinas e soros", "Força", "Calor", "Combustíveis fósseis"];
  const qs=B.map(t=>mix(t)[0]);
  const step=()=>{
-  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);if(window.RELATORIO)RELATORIO.adicionar(btn);btn("Voltar ao mapa",home,"");return}
+  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);if(window.BADGE)BADGE.adicionar(btn,{nome:S.nome,titulo:"Chefão final",final:true,estrelas:pts>=8?3:pts>=6?2:1,xp:S.xp});if(window.RELATORIO)RELATORIO.adicionar(btn);btn("Voltar ao mapa",home,"");return}
   Q={at:n+1,total:10};
   ask(qs[n],`👑 Questão ${n+1} de 10, sem dicas`,ok=>{if(ok)pts++;else fracos.push(temas[n]);n++;step()},true);
  };step();
