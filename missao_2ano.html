@@ -38,6 +38,21 @@ progress{width:100%;accent-color:var(--amarelo)}
 .quiz-bar progress{flex:1}
 .tecla-dica{text-align:center;color:#cfc4ff;font-size:.78rem;margin:2px 0 8px}
 @media(max-width:560px){.navegacao{padding:6px 10px;gap:6px}.navegacao a,.navegacao button{font-size:.75rem;padding:5px 8px}}
+
+.contrato{margin:0 0 14px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.1);border:2px solid rgba(255,210,63,.5);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.contrato h2{margin:0 0 8px;font-size:1.2rem}
+.contrato p{margin:0 0 10px;color:#f0eaff;font-size:.92rem}
+.contrato b{color:#fff}
+.contrato .motivos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.contrato .motivos li{background:rgba(0,0,0,.2);border-radius:12px;padding:10px 12px;font-size:.85rem;border-left:4px solid var(--c,var(--verde))}
+.contrato .motivos li:nth-child(1){--c:var(--azul)}
+.contrato .motivos li:nth-child(2){--c:var(--amarelo)}
+.contrato .motivos li:nth-child(3){--c:var(--rosa)}
+.contrato .fecha{text-align:center;color:var(--verde);font-weight:bold}
+.assinatura{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:.9rem;color:#fff3c4}
+.assinatura input{width:auto;flex:1;min-width:180px;margin:0;padding:10px 12px;border-radius:12px;border:2px solid var(--amarelo);background:#fff;color:var(--ink);font:inherit}
+.aceite{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:.85rem;color:#e8e0ff;cursor:pointer}
+.aceite input{width:auto;margin:2px 0 0;accent-color:var(--verde)}
 </style></head><body>
 <div class="cabecalho">
   <img class="escola" src="images/paulofreire.png" alt="Logo da Escola Prof. Paulo Freire">
@@ -86,11 +101,26 @@ function player(v){
  if(embutir)return `<iframe src="https://www.youtube-nocookie.com/embed/${v[0]}" title="${v[1]}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`+link;
  return `<p class="dica-video">📺 Para assistir dentro da página, execute <b>abrir.sh</b> (servidor local). Abrindo do disco, clique na capa:</p><a target="_blank" rel="noopener" href="${url}"><img src="https://img.youtube.com/vi/${v[0]}/hqdefault.jpg" alt="Capa do vídeo ${v[1]}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px"></a>`+link;
 }
+function contrato(){
+ return `<section class="contrato" aria-labelledby="contrato-titulo">
+  <h2 id="contrato-titulo">📜 Contrato do explorador</h2>
+  <p><b>📺 Não pule os vídeos — e responda aos quizzes!</b></p>
+  <p>Olá, explorador! Cada vídeo guarda uma pista importante e cada quiz é como um treino de super-herói. Assistir tudo e responder com atenção faz toda a diferença na sua jornada:</p>
+  <ul class="motivos">
+   <li>🧠 <b>Os vídeos explicam o "porquê".</b> É neles que os conceitos ganham vida e ficam mais fáceis de lembrar.</li>
+   <li>🎯 <b>Os quizzes fixam o aprendizado.</b> Responder ajuda seu cérebro a reter o conteúdo — e mostra o que você já domina.</li>
+   <li>🏆 <b>Cada acerto vira XP!</b> Você acompanha seu progresso, desbloqueia a próxima missão e chega ao chefão preparado.</li>
+  </ul>
+  <p class="fecha">💪 Assista com calma, pense antes de responder e divirta-se. Se errar, tente de novo — é assim que se aprende!</p>
+  <label class="assinatura">✍️ Assinatura do explorador: <input id="n" placeholder="Seu nome" aria-label="Seu nome"></label>
+  <label class="aceite"><input type="checkbox" id="aceite"> ✅ Li e concordo: vou assistir aos vídeos e responder aos quizzes.</label>
+ </section>`;
+}
 function mission(i){
  ATUAL=i;
  const [name,vids,sum]=M[i];
- show(`<h2>${name}</h2><p>1. Assista ao vídeo. 2. Anote 3 ideias no caderno. 3. Vença o quiz.</p><div class="etapas"><a href="#videos">📺 Vídeos</a><a href="#resumo">📝 Resumo</a><a href="#quiz">⚔️ Quiz</a></div><section id="videos">`+vids.map(player).join("")+`</section><section id="resumo">`+sum.map(s=>`<div class="card"><p>${s}</p></div>`).join("")+`</section><section id="quiz"></section>`);
- document.getElementById("quiz").append(btn("⚔️ Começar o desafio",()=>{
+ show(`<h2>${name}</h2><p>1. Assista ao vídeo. 2. Anote 3 ideias no caderno. 3. Vença o quiz.</p>${contrato()}<div class="etapas"><a href="#videos">📺 Vídeos</a><a href="#resumo">📝 Resumo</a><a href="#quiz">⚔️ Quiz</a></div><section id="videos">`+vids.map(player).join("")+`</section><section id="resumo">`+sum.map(s=>`<div class="card"><p>${s}</p></div>`).join("")+`</section><section id="quiz"></section>`);
+ const iniciar=btn("⚔️ Começar o desafio",()=>{
   let fila=mix(M[i][3].flatMap(k=>B[k])),total=fila.length,certas=0,erros=0;
   const step=()=>{
    if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");btn("🗺️ Voltar ao mapa",home,"");return}
@@ -98,7 +128,14 @@ function mission(i){
    Q={at:total-fila.length,total};
    ask(q,`${certas}/${total} dominadas`,ok=>{if(ok){certas++;S.xp+=10;save()}else{erros++;fila.push(q)}step()});
   };step();
- }));
+ });
+ document.getElementById("quiz").append(iniciar);
+ const n=document.getElementById("n"),aceite=document.getElementById("aceite");
+ n.value=S.nome;
+ const validar=()=>iniciar.disabled=!(n.value.trim()&&aceite.checked);
+ n.oninput=()=>{S.nome=n.value;save();validar()};
+ aceite.onchange=validar;
+ validar();
  btn("🗺️ Voltar ao mapa",home,"");
 }
 function ask(q,info,after,silent){
