@@ -68,13 +68,14 @@ progress{width:100%;accent-color:var(--amarelo)}
 <nav class="navegacao" id="nav" aria-label="Navegação das missões"></nav>
 <main id="m"></main>
 <script src="aventura.js"></script>
+<script src="relatorio.js"></script>
 <script>
 // Missão: nome, [vídeos: id, título], resumos
 const M=[["Terra em movimento", [["", "Ciências Terra em movimento videoaula"]], ["Os continentes já estiveram unidos.", "Ondas gigantes, geralmente por abalos no fundo do mar."], [0, 1]], ["Atmosfera e classificação", [["", "Ciências Atmosfera e classificação videoaula"]], ["CFC destrói o ozônio; fotossíntese libera O₂.", "Reino, filo, classe, ordem, família, gênero, espécie."], [2, 3]], ["Ambientes", [["", "Ciências Ambientes videoaula"]], ["Semiárida; folhas reduzidas e raízes eficientes.", "Abaixo de cerca de 200 m quase não há luz para fotossíntese."], [4, 5]], ["Saúde e forças", [["", "Ciências Saúde e forças videoaula"]], ["Vacina previne; soro trata com anticorpos prontos.", "Pode deformar ou alterar o movimento."], [6, 7]], ["Calor e energia", [["", "Ciências Calor e energia videoaula"]], ["Metais conduzem; plástico e madeira isolam.", "Formados em milhões de anos; não renováveis."], [8, 9]]];
 // 10 temas (2 por missão): pergunta|certa|errada|errada|explicação
 const B=[[["Fósseis iguais no Brasil e na África indicam:", "Que já estiveram unidos", "Viagem de navio", "Continentes imóveis", "Deriva continental: Os continentes já estiveram unidos."], ["O supercontinente antigo é a:", "Pangeia", "Antártida", "Oceania", "Deriva continental: Os continentes já estiveram unidos."]], [["Terremoto submarino pode causar:", "Tsunami", "Tornado", "Geada", "Tsunamis: Ondas gigantes, geralmente por abalos no fundo do mar."], ["Terremotos são abalos na:", "Litosfera", "Ionosfera", "Lua", "Tsunamis: Ondas gigantes, geralmente por abalos no fundo do mar."]], [["Destroem a camada de ozônio:", "CFCs", "Argônio", "Vapor de água", "Atmosfera: CFC destrói o ozônio; fotossíntese libera O₂."], ["A respiração libera:", "Gás carbônico", "Ozônio", "Hélio", "Atmosfera: CFC destrói o ozônio; fotossíntese libera O₂."]], [["O grupo mais abrangente dessa lista é:", "Reino", "Espécie", "Família", "Classificação: Reino, filo, classe, ordem, família, gênero, espécie."], ["Logo acima de espécie vem:", "Gênero", "Ordem", "Filo", "Classificação: Reino, filo, classe, ordem, família, gênero, espécie."]], [["Folhas reduzidas servem para:", "Perder menos água", "Boiar", "Captar neve", "Caatinga: Semiárida; folhas reduzidas e raízes eficientes."], ["O clima da Caatinga é:", "Semiárido", "Polar", "Sempre alagado", "Caatinga: Semiárida; folhas reduzidas e raízes eficientes."]], [["Sem luz, não há:", "Fotossíntese", "Água", "Sal", "Mar profundo: Abaixo de cerca de 200 m quase não há luz para fotossíntese."], ["A luz diminui com:", "A profundidade", "O sal apenas", "As marés apenas", "Mar profundo: Abaixo de cerca de 200 m quase não há luz para fotossíntese."]], [["A vacina serve para:", "Prevenir", "Tratar picada de cobra", "Substituir água", "Vacinas e soros: Vacina previne; soro trata com anticorpos prontos."], ["O soro traz:", "Anticorpos prontos", "Vírus vivos sempre", "Vitaminas", "Vacinas e soros: Vacina previne; soro trata com anticorpos prontos."]], [["Amassar massinha mostra força que:", "Deforma", "Cria massa", "Apaga a cor", "Força: Pode deformar ou alterar o movimento."], ["Chutar uma bola parada:", "Muda seu movimento", "Elimina sua massa", "Não é força", "Força: Pode deformar ou alterar o movimento."]], [["Bom condutor de calor:", "Metal", "Madeira", "Isopor", "Calor: Metais conduzem; plástico e madeira isolam."], ["O cabo da panela deve ser:", "Isolante", "Condutor", "De cobre puro", "Calor: Metais conduzem; plástico e madeira isolam."]], [["Petróleo é um recurso:", "Não renovável", "Renovável em meses", "Inesgotável", "Combustíveis fósseis: Formados em milhões de anos; não renováveis."], ["Queimar carvão:", "Libera gases poluentes", "Não libera nada", "Limpa o ar", "Combustíveis fósseis: Formados em milhões de anos; não renováveis."]]];
 const $=document.getElementById("m"),K="missao_7ano";
-let S={nome:"",xp:0,done:[],best:0};
+let S={nome:"",xp:0,done:[],best:0,erros:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 let Q={at:0,total:0},teclas=null,ATUAL="mapa";
@@ -94,7 +95,8 @@ function home(){
  const n=document.getElementById("n");n.value=S.nome;n.oninput=()=>{S.nome=n.value;save()};
  M.forEach((x,i)=>{const lock=i>0&&!S.done.includes(i-1);btn(`${lock?"🔒":S.done.includes(i)?"✅":"▶"} ${x[0]}`,()=>mission(i),"",lock)});
  btn(`👑 Chefão: simulado final${S.best?" (recorde "+S.best+"/10)":""}`,boss,"go",S.done.length<5);
- btn("Recomeçar do zero",e=>{if(e.target.dataset.s){S={nome:"",xp:0,done:[],best:0};save();home()}else{e.target.dataset.s=1;e.target.textContent="Toque de novo para apagar o progresso"}},"");
+ if(window.RELATORIO)RELATORIO.adicionar(btn);
+ btn("Recomeçar do zero",e=>{if(e.target.dataset.s){S={nome:"",xp:0,done:[],best:0,erros:{}};save();home()}else{e.target.dataset.s=1;e.target.textContent="Toque de novo para apagar o progresso"}},"");
 }
 // O YouTube exige referrer válido: incorpora via servidor local/http; em file:// mostra a capa
 const embutir=location.protocol!=="file:";
@@ -143,7 +145,7 @@ function estudo(i){
  const iniciar=btn("⚔️ Começar o desafio",()=>{
   let fila=mix(M[i][3].flatMap(k=>B[k])),total=fila.length,certas=0,erros=0;
   const step=()=>{
-   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");btn("🗺️ Voltar ao mapa",home,"");return}
+   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");if(window.RELATORIO)RELATORIO.adicionar(btn);btn("🗺️ Voltar ao mapa",home,"");return}
    const q=fila.shift();
    Q={at:total-fila.length,total};
    ask(q,`${certas}/${total} dominadas`,ok=>{if(ok){certas++;S.xp+=10;save()}else{erros++;fila.push(q)}step()});
@@ -159,6 +161,7 @@ function ask(q,info,after,silent){
  mix([1,2,3]).forEach(k=>ops.push(btn(q[k],e=>{
   if(answered)return;answered=true;
   const ok=k===1;
+  if(!ok){const e=S.erros[q[0]]||{n:0,certa:q[1]};e.n++;e.certa=q[1];S.erros[q[0]]=e;save()}
   if(silent)return after(ok);
   e.target.className=ok?"ok":"no";
   $.insertAdjacentHTML("beforeend",`<div class="card"><p>${ok?"✅ Acertou!":"❌ A certa é: "+q[1]+". Ela voltará."}<br>${q[4]}</p></div>`);
@@ -177,7 +180,7 @@ function boss(){
  const temas=["Deriva continental", "Tsunamis", "Atmosfera", "Classificação", "Caatinga", "Mar profundo", "Vacinas e soros", "Força", "Calor", "Combustíveis fósseis"];
  const qs=B.map(t=>mix(t)[0]);
  const step=()=>{
-  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);btn("Voltar ao mapa",home,"");return}
+  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);if(window.RELATORIO)RELATORIO.adicionar(btn);btn("Voltar ao mapa",home,"");return}
   Q={at:n+1,total:10};
   ask(qs[n],`👑 Questão ${n+1} de 10, sem dicas`,ok=>{if(ok)pts++;else fracos.push(temas[n]);n++;step()},true);
  };step();

@@ -68,13 +68,14 @@ progress{width:100%;accent-color:var(--amarelo)}
 <nav class="navegacao" id="nav" aria-label="Navegação das missões"></nav>
 <main id="m"></main>
 <script src="aventura.js"></script>
+<script src="relatorio.js"></script>
 <script>
 // Missão: nome, [vídeos: id, título], resumos
 const M=[["Terra e solo", [["", "Ciências Terra e solo videoaula"]], ["Núcleo no centro, manto no meio, crosta por fora.", "Minerais, água, ar e matéria orgânica."], [0, 1]], ["Água e ar", [["", "Ciências Água e ar videoaula"]], ["Evaporação: de líquido para gás.", "Cerca de 78% nitrogênio e 21% oxigênio."], [2, 3]], ["Estações e células", [["", "Ciências Estações e células videoaula"]], ["Eixo inclinado durante a volta ao redor do Sol.", "Vegetais têm parede celular e cloroplastos."], [4, 5]], ["Corpo humano", [["", "Ciências Corpo humano videoaula"]], ["Célula, tecido, órgão, sistema.", "Resposta rápida comandada pela medula."], [6, 7]], ["Misturas e resíduos", [["", "Ciências Misturas e resíduos videoaula"]], ["Água e óleo não se misturam; o óleo fica em cima.", "Sintéticos, do petróleo, demoram a degradar."], [8, 9]]];
 // 10 temas (2 por missão): pergunta|certa|errada|errada|explicação
 const B=[[["A camada onde vivemos é:", "Crosta", "Manto", "Núcleo", "Camadas da Terra: Núcleo no centro, manto no meio, crosta por fora."], ["O manto é:", "Muito quente e quase todo sólido", "Feito de gelo", "Um oceano líquido", "Camadas da Terra: Núcleo no centro, manto no meio, crosta por fora."]], [["O solo se forma pelo:", "Desgaste das rochas e ação dos seres vivos", "Congelamento do ar", "Derretimento de plástico", "Solo: Minerais, água, ar e matéria orgânica."], ["Faz parte do solo:", "Ar", "Somente rocha", "Somente água", "Solo: Minerais, água, ar e matéria orgânica."]], [["Roupa seca porque a água:", "Evapora", "Congela", "Desaparece para sempre", "Mudanças de estado: Evaporação: de líquido para gás."], ["Gelo derretendo é:", "Fusão", "Evaporação", "Solidificação", "Mudanças de estado: Evaporação: de líquido para gás."]], [["O gás mais abundante é:", "Nitrogênio", "Oxigênio", "Gás carbônico", "Ar: Cerca de 78% nitrogênio e 21% oxigênio."], ["O segundo é:", "Oxigênio", "Hélio", "Vapor de gasolina", "Ar: Cerca de 78% nitrogênio e 21% oxigênio."]], [["As estações se devem à:", "Inclinação do eixo", "Distância da Lua", "Velocidade do vento", "Estações: Eixo inclinado durante a volta ao redor do Sol."], ["Verão no Brasil, na Europa é:", "Inverno", "Verão", "Sempre noite", "Estações: Eixo inclinado durante a volta ao redor do Sol."]], [["Só a célula vegetal, entre ela e a animal, tem:", "Cloroplasto", "Núcleo", "Membrana", "Células: Vegetais têm parede celular e cloroplastos."], ["As duas têm:", "Membrana plasmática", "Parede celular", "Clorofila", "Células: Vegetais têm parede celular e cloroplastos."]], [["Um conjunto de células semelhantes forma um:", "Tecido", "Sistema", "Organismo", "Organização: Célula, tecido, órgão, sistema."], ["O coração é um:", "Órgão", "Tecido", "Sistema", "Organização: Célula, tecido, órgão, sistema."]], [["Quem comanda o reflexo de retirar a mão?", "Medula espinal", "Estômago", "Ossos", "Ato reflexo: Resposta rápida comandada pela medula."], ["O reflexo é:", "Rápido e involuntário", "Lento e planejado", "Sem nervos", "Ato reflexo: Resposta rápida comandada pela medula."]], [["Água e óleo formam mistura:", "Heterogênea", "Homogênea", "Pura", "Misturas: Água e óleo não se misturam; o óleo fica em cima."], ["O óleo flutua por ser:", "Menos denso", "Mais denso", "Gasoso", "Misturas: Água e óleo não se misturam; o óleo fica em cima."]], [["O plástico vem principalmente do:", "Petróleo", "Solo", "Ar", "Plásticos: Sintéticos, do petróleo, demoram a degradar."], ["Restos de comida vão no:", "Lixo orgânico", "Reciclável seco", "Rio", "Plásticos: Sintéticos, do petróleo, demoram a degradar."]]];
 const $=document.getElementById("m"),K="missao_6ano";
-let S={nome:"",xp:0,done:[],best:0};
+let S={nome:"",xp:0,done:[],best:0,erros:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 let Q={at:0,total:0},teclas=null,ATUAL="mapa";
@@ -94,7 +95,8 @@ function home(){
  const n=document.getElementById("n");n.value=S.nome;n.oninput=()=>{S.nome=n.value;save()};
  M.forEach((x,i)=>{const lock=i>0&&!S.done.includes(i-1);btn(`${lock?"🔒":S.done.includes(i)?"✅":"▶"} ${x[0]}`,()=>mission(i),"",lock)});
  btn(`👑 Chefão: simulado final${S.best?" (recorde "+S.best+"/10)":""}`,boss,"go",S.done.length<5);
- btn("Recomeçar do zero",e=>{if(e.target.dataset.s){S={nome:"",xp:0,done:[],best:0};save();home()}else{e.target.dataset.s=1;e.target.textContent="Toque de novo para apagar o progresso"}},"");
+ if(window.RELATORIO)RELATORIO.adicionar(btn);
+ btn("Recomeçar do zero",e=>{if(e.target.dataset.s){S={nome:"",xp:0,done:[],best:0,erros:{}};save();home()}else{e.target.dataset.s=1;e.target.textContent="Toque de novo para apagar o progresso"}},"");
 }
 // O YouTube exige referrer válido: incorpora via servidor local/http; em file:// mostra a capa
 const embutir=location.protocol!=="file:";
@@ -143,7 +145,7 @@ function estudo(i){
  const iniciar=btn("⚔️ Começar o desafio",()=>{
   let fila=mix(M[i][3].flatMap(k=>B[k])),total=fila.length,certas=0,erros=0;
   const step=()=>{
-   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");btn("🗺️ Voltar ao mapa",home,"");return}
+   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");if(window.RELATORIO)RELATORIO.adicionar(btn);btn("🗺️ Voltar ao mapa",home,"");return}
    const q=fila.shift();
    Q={at:total-fila.length,total};
    ask(q,`${certas}/${total} dominadas`,ok=>{if(ok){certas++;S.xp+=10;save()}else{erros++;fila.push(q)}step()});
@@ -159,6 +161,7 @@ function ask(q,info,after,silent){
  mix([1,2,3]).forEach(k=>ops.push(btn(q[k],e=>{
   if(answered)return;answered=true;
   const ok=k===1;
+  if(!ok){const e=S.erros[q[0]]||{n:0,certa:q[1]};e.n++;e.certa=q[1];S.erros[q[0]]=e;save()}
   if(silent)return after(ok);
   e.target.className=ok?"ok":"no";
   $.insertAdjacentHTML("beforeend",`<div class="card"><p>${ok?"✅ Acertou!":"❌ A certa é: "+q[1]+". Ela voltará."}<br>${q[4]}</p></div>`);
@@ -177,7 +180,7 @@ function boss(){
  const temas=["Camadas da Terra", "Solo", "Mudanças de estado", "Ar", "Estações", "Células", "Organização", "Ato reflexo", "Misturas", "Plásticos"];
  const qs=B.map(t=>mix(t)[0]);
  const step=()=>{
-  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);btn("Voltar ao mapa",home,"");return}
+  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);if(window.RELATORIO)RELATORIO.adicionar(btn);btn("Voltar ao mapa",home,"");return}
   Q={at:n+1,total:10};
   ask(qs[n],`👑 Questão ${n+1} de 10, sem dicas`,ok=>{if(ok)pts++;else fracos.push(temas[n]);n++;step()},true);
  };step();

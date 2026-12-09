@@ -68,6 +68,7 @@ progress{width:100%;accent-color:var(--amarelo)}
 <nav class="navegacao" id="nav" aria-label="Navegação das missões"></nav>
 <main id="m"></main>
 <script src="aventura.js"></script>
+<script src="relatorio.js"></script>
 <script>
 // Missão: nome, [vídeos: id, título], resumos
 const M=[
@@ -108,7 +109,7 @@ A perda de biodiversidade afeta:|Relações ecológicas e diversidade genética|
 Saneamento básico inclui:|Água, esgoto, resíduos e drenagem|Apenas coleta de lixo|Apenas hospitais|São serviços que previnem doenças.
 Ampliar o saneamento tende a:|Reduzir surtos de doenças|Aumentar a contaminação|Não mudar a saúde|Menos contato com contaminantes.`.split("#").map(t=>t.trim().split("\n").map(l=>l.split("|")));
 const $=document.getElementById("m"),K="missaoVida1";
-let S={nome:"",xp:0,done:[],best:0};
+let S={nome:"",xp:0,done:[],best:0,erros:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 let Q={at:0,total:0},teclas=null,ATUAL="mapa";
@@ -128,7 +129,8 @@ function home(){
  const n=document.getElementById("n");n.value=S.nome;n.oninput=()=>{S.nome=n.value;save()};
  M.forEach((x,i)=>{const lock=i>0&&!S.done.includes(i-1);btn(`${lock?"🔒":S.done.includes(i)?"✅":"▶"} ${x[0]}`,()=>mission(i),"",lock)});
  btn(`👑 Chefão: simulado final${S.best?" (recorde "+S.best+"/10)":""}`,boss,"go",S.done.length<5);
- btn("Recomeçar do zero",e=>{if(e.target.dataset.s){S={nome:"",xp:0,done:[],best:0};save();home()}else{e.target.dataset.s=1;e.target.textContent="Toque de novo para apagar o progresso"}},"");
+ if(window.RELATORIO)RELATORIO.adicionar(btn);
+ btn("Recomeçar do zero",e=>{if(e.target.dataset.s){S={nome:"",xp:0,done:[],best:0,erros:{}};save();home()}else{e.target.dataset.s=1;e.target.textContent="Toque de novo para apagar o progresso"}},"");
 }
 // O YouTube exige referrer válido: incorpora via servidor local/http; em file:// mostra a capa
 const embutir=location.protocol!=="file:";
@@ -176,7 +178,7 @@ function estudo(i){
  const iniciar=btn("⚔️ Começar o desafio",()=>{
   let fila=mix([...B[2*i],...B[2*i+1]]),total=fila.length,certas=0,erros=0;
   const step=()=>{
-   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");btn("🗺️ Voltar ao mapa",home,"");return}
+   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");if(window.RELATORIO)RELATORIO.adicionar(btn);btn("🗺️ Voltar ao mapa",home,"");return}
    const q=fila.shift();
    Q={at:total-fila.length,total};
    ask(q,`${certas}/${total} dominadas`,ok=>{if(ok){certas++;S.xp+=10;save()}else{erros++;fila.push(q)}step()});
@@ -192,6 +194,7 @@ function ask(q,info,after,silent){
  mix([1,2,3]).forEach(k=>ops.push(btn(q[k],e=>{
   if(answered)return;answered=true;
   const ok=k===1;
+  if(!ok){const e=S.erros[q[0]]||{n:0,certa:q[1]};e.n++;e.certa=q[1];S.erros[q[0]]=e;save()}
   if(silent)return after(ok);
   e.target.className=ok?"ok":"no";
   $.insertAdjacentHTML("beforeend",`<div class="card"><p>${ok?"✅ Acertou!":"❌ A certa é: "+q[1]+". Ela voltará."}<br>${q[4]}</p></div>`);
@@ -210,7 +213,7 @@ function boss(){
  const temas=["Método científico","Terra primitiva","Origem da vida","Água e carboidratos","Fotossíntese","Cadeia alimentar","Energia","Radiação","Biodiversidade","Saneamento"];
  const qs=B.map(t=>mix(t)[0]);
  const step=()=>{
-  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);btn("Voltar ao mapa",home,"");return}
+  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);if(window.RELATORIO)RELATORIO.adicionar(btn);btn("Voltar ao mapa",home,"");return}
   Q={at:n+1,total:10};
   ask(qs[n],`👑 Questão ${n+1} de 10, sem dicas`,ok=>{if(ok)pts++;else fracos.push(temas[n]);n++;step()},true);
  };step();

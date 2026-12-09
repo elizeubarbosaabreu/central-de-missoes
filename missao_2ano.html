@@ -68,13 +68,14 @@ progress{width:100%;accent-color:var(--amarelo)}
 <nav class="navegacao" id="nav" aria-label="Navegação das missões"></nav>
 <main id="m"></main>
 <script src="aventura.js"></script>
+<script src="relatorio.js"></script>
 <script>
 // Missão: nome, [vídeos: id, título], resumos
 const M=[["Classificação e vírus", [["", "Biologia Classificação e vírus videoaula"]], ["Domínio, reino, filo, classe, ordem, família, gênero, espécie.", "Sem células; só se replicam dentro delas."], [0, 1]], ["Fungos e plantas", [["", "Biologia Fungos e plantas videoaula"]], ["Heterotróficos, com quitina e glicogênio.", "Briófitas, pteridófitas, gimnospermas, angiospermas."], [2, 3]], ["Cordados e neurônios", [["", "Biologia Cordados e neurônios videoaula"]], ["Notocorda, tubo nervoso dorsal, fendas faríngeas, cauda pós-anal.", "Entra sódio, sai potássio; com mielina o impulso salta."], [4, 5]], ["Digestão e reprodução", [["", "Biologia Digestão e reprodução videoaula"]], ["Pepsina no estômago; absorção principalmente no intestino delgado.", "Gametas (23) formam o zigoto (46), que sofre clivagem."], [6, 7]], ["Conservação", [["", "Biologia Conservação videoaula"]], ["SNUC (2000): proteção integral e uso sustentável.", "Proteger, restaurar e reduzir combustíveis fósseis."], [8, 9]]];
 // 10 temas (2 por missão): pergunta|certa|errada|errada|explicação
 const B=[[["O táxon mais específico é:", "Espécie", "Filo", "Domínio", "Classificação: Domínio, reino, filo, classe, ordem, família, gênero, espécie."], ["Uma família reúne:", "Gêneros", "Ordens", "Classes", "Classificação: Domínio, reino, filo, classe, ordem, família, gênero, espécie."]], [["Vírus são parasitas:", "Intracelulares obrigatórios", "De vida livre", "Fotossintetizantes", "Vírus: Sem células; só se replicam dentro delas."], ["O capsídeo é feito de:", "Proteínas", "Celulose", "Quitina", "Vírus: Sem células; só se replicam dentro delas."]], [["A parede dos fungos tem:", "Quitina", "Celulose", "Amido", "Fungos: Heterotróficos, com quitina e glicogênio."], ["Na micorriza:", "Fungo e planta se beneficiam", "Só o fungo ganha", "Os dois perdem", "Fungos: Heterotróficos, com quitina e glicogênio."]], [["Têm vasos, mas não sementes:", "Pteridófitas", "Briófitas", "Gimnospermas", "Plantas: Briófitas, pteridófitas, gimnospermas, angiospermas."], ["Só têm frutos as:", "Angiospermas", "Gimnospermas", "Briófitas", "Plantas: Briófitas, pteridófitas, gimnospermas, angiospermas."]], [["É característica dos cordados:", "Notocorda", "Exoesqueleto", "Parede celular", "Cordados: Notocorda, tubo nervoso dorsal, fendas faríngeas, cauda pós-anal."], ["Não é cordado:", "Esponja", "Sapo", "Tubarão", "Cordados: Notocorda, tubo nervoso dorsal, fendas faríngeas, cauda pós-anal."]], [["A despolarização ocorre com:", "Entrada de sódio", "Saída de sódio", "Entrada de amido", "Impulso nervoso: Entra sódio, sai potássio; com mielina o impulso salta."], ["A condução saltatória é:", "Mais rápida", "Mais lenta", "Inexistente", "Impulso nervoso: Entra sódio, sai potássio; com mielina o impulso salta."]], [["A pepsina digere:", "Proteínas", "Lipídios", "Amido", "Digestão: Pepsina no estômago; absorção principalmente no intestino delgado."], ["A bile é produzida no:", "Fígado", "Pâncreas", "Estômago", "Digestão: Pepsina no estômago; absorção principalmente no intestino delgado."]], [["O zigoto humano tem:", "46 cromossomos", "23 cromossomos", "92 cromossomos", "Fecundação: Gametas (23) formam o zigoto (46), que sofre clivagem."], ["A clivagem ocorre por:", "Mitose", "Meiose", "Brotamento", "Fecundação: Gametas (23) formam o zigoto (46), que sofre clivagem."]], [["Reserva Extrativista é de:", "Uso sustentável", "Proteção integral", "Uso irrestrito", "Unidades de Conservação: SNUC (2000): proteção integral e uso sustentável."], ["As UCs podem ser geridas por:", "União, estados e municípios", "Só a União", "Só empresas", "Unidades de Conservação: SNUC (2000): proteção integral e uso sustentável."]], [["Queimar menos petróleo reduz:", "Emissões de CO₂", "A fotossíntese", "A biodiversidade", "Sustentabilidade: Proteger, restaurar e reduzir combustíveis fósseis."], ["A restauração deve priorizar:", "Espécies nativas", "Invasoras", "Solo exposto", "Sustentabilidade: Proteger, restaurar e reduzir combustíveis fósseis."]]];
 const $=document.getElementById("m"),K="missao_2ano";
-let S={nome:"",xp:0,done:[],best:0};
+let S={nome:"",xp:0,done:[],best:0,erros:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 let Q={at:0,total:0},teclas=null,ATUAL="mapa";
@@ -94,7 +95,8 @@ function home(){
  const n=document.getElementById("n");n.value=S.nome;n.oninput=()=>{S.nome=n.value;save()};
  M.forEach((x,i)=>{const lock=i>0&&!S.done.includes(i-1);btn(`${lock?"🔒":S.done.includes(i)?"✅":"▶"} ${x[0]}`,()=>mission(i),"",lock)});
  btn(`👑 Chefão: simulado final${S.best?" (recorde "+S.best+"/10)":""}`,boss,"go",S.done.length<5);
- btn("Recomeçar do zero",e=>{if(e.target.dataset.s){S={nome:"",xp:0,done:[],best:0};save();home()}else{e.target.dataset.s=1;e.target.textContent="Toque de novo para apagar o progresso"}},"");
+ if(window.RELATORIO)RELATORIO.adicionar(btn);
+ btn("Recomeçar do zero",e=>{if(e.target.dataset.s){S={nome:"",xp:0,done:[],best:0,erros:{}};save();home()}else{e.target.dataset.s=1;e.target.textContent="Toque de novo para apagar o progresso"}},"");
 }
 // O YouTube exige referrer válido: incorpora via servidor local/http; em file:// mostra a capa
 const embutir=location.protocol!=="file:";
@@ -143,7 +145,7 @@ function estudo(i){
  const iniciar=btn("⚔️ Começar o desafio",()=>{
   let fila=mix(M[i][3].flatMap(k=>B[k])),total=fila.length,certas=0,erros=0;
   const step=()=>{
-   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");btn("🗺️ Voltar ao mapa",home,"");return}
+   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");if(window.RELATORIO)RELATORIO.adicionar(btn);btn("🗺️ Voltar ao mapa",home,"");return}
    const q=fila.shift();
    Q={at:total-fila.length,total};
    ask(q,`${certas}/${total} dominadas`,ok=>{if(ok){certas++;S.xp+=10;save()}else{erros++;fila.push(q)}step()});
@@ -159,6 +161,7 @@ function ask(q,info,after,silent){
  mix([1,2,3]).forEach(k=>ops.push(btn(q[k],e=>{
   if(answered)return;answered=true;
   const ok=k===1;
+  if(!ok){const e=S.erros[q[0]]||{n:0,certa:q[1]};e.n++;e.certa=q[1];S.erros[q[0]]=e;save()}
   if(silent)return after(ok);
   e.target.className=ok?"ok":"no";
   $.insertAdjacentHTML("beforeend",`<div class="card"><p>${ok?"✅ Acertou!":"❌ A certa é: "+q[1]+". Ela voltará."}<br>${q[4]}</p></div>`);
@@ -177,7 +180,7 @@ function boss(){
  const temas=["Classificação", "Vírus", "Fungos", "Plantas", "Cordados", "Impulso nervoso", "Digestão", "Fecundação", "Unidades de Conservação", "Sustentabilidade"];
  const qs=B.map(t=>mix(t)[0]);
  const step=()=>{
-  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);btn("Voltar ao mapa",home,"");return}
+  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);if(window.RELATORIO)RELATORIO.adicionar(btn);btn("Voltar ao mapa",home,"");return}
   Q={at:n+1,total:10};
   ask(qs[n],`👑 Questão ${n+1} de 10, sem dicas`,ok=>{if(ok)pts++;else fracos.push(temas[n]);n++;step()},true);
  };step();

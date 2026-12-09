@@ -68,13 +68,14 @@ progress{width:100%;accent-color:var(--amarelo)}
 <nav class="navegacao" id="nav" aria-label="Navegação das missões"></nav>
 <main id="m"></main>
 <script src="aventura.js"></script>
+<script src="relatorio.js"></script>
 <script>
 // Missão: nome, [vídeos: id, título], resumos
 const M=[["Genética e Lamarck", [["", "Ciências Genética e Lamarck videoaula"]], ["Fatores em pares se separam nos gametas; dominante encobre recessivo.", "Características adquiridas pelo uso não passam pelos genes."], [0, 1]], ["Evolução e conservação", [["", "Ciências Evolução e conservação videoaula"]], ["Age sobre a variabilidade; não tem objetivo.", "Unidades protegidas por lei e desenvolvimento sustentável."], [2, 3]], ["Átomos e ligações", [["", "Ciências Átomos e ligações videoaula"]], ["É o número de prótons.", "Metal perde elétron, não metal ganha."], [4, 5]], ["Matéria e ondas", [["", "Ciências Matéria e ondas videoaula"]], ["Em sistema fechado, a massa se conserva.", "Som precisa de meio; luz atravessa o vácuo."], [6, 7]], ["Universo", [["", "Ciências Universo videoaula"]], ["Distância que a luz percorre em um ano.", "Sol, planetas, planetas-anões, luas, asteroides e cometas."], [8, 9]]];
 // 10 temas (2 por missão): pergunta|certa|errada|errada|explicação
 const B=[[["Aa x Aa gera, em média, aa em:", "25%", "50%", "100%", "Mendel: Fatores em pares se separam nos gametas; dominante encobre recessivo."], ["Uma característica recessiva aparece em:", "aa", "Aa", "AA", "Mendel: Fatores em pares se separam nos gametas; dominante encobre recessivo."]], [["Músculos de academia são herdados?", "Não", "Sim, sempre", "Só por meninos", "Lamarck: Características adquiridas pelo uso não passam pelos genes."], ["Lamarck acreditava que as espécies:", "Se transformavam", "Eram fixas", "Não existiam", "Lamarck: Características adquiridas pelo uso não passam pelos genes."]], [["A seleção natural favorece:", "Os mais adaptados ao ambiente", "Sempre os maiores", "Os que desejam mudar", "Seleção natural: Age sobre a variabilidade; não tem objetivo."], ["Mutação evolutiva herdável ocorre em:", "Células germinativas", "Células da pele", "Unhas", "Seleção natural: Age sobre a variabilidade; não tem objetivo."]], [["Desenvolvimento sustentável pensa:", "No presente e nas próximas gerações", "Só no lucro hoje", "Em usar tudo já", "Conservação: Unidades protegidas por lei e desenvolvimento sustentável."], ["Unidades de Conservação são:", "Protegidas por lei", "Sem regras", "Apenas fazendas", "Conservação: Unidades protegidas por lei e desenvolvimento sustentável."]], [["Átomo com 8 prótons e 8 nêutrons tem número atômico:", "8", "16", "0", "Número atômico: É o número de prótons."], ["A massa atômica soma:", "Prótons e nêutrons", "Prótons e elétrons", "Só elétrons", "Número atômico: É o número de prótons."]], [["O cátion é um íon:", "Positivo", "Negativo", "Neutro", "Ligação iônica: Metal perde elétron, não metal ganha."], ["O sal de cozinha tem ligação:", "Iônica", "Metálica", "Nenhuma", "Ligação iônica: Metal perde elétron, não metal ganha."]], [["12 g reagem com 32 g, sem sobra. Produto:", "44 g", "20 g", "32 g", "Lavoisier: Em sistema fechado, a massa se conserva."], ["Na reação, os átomos:", "Se reorganizam", "Somem", "Surgem do nada", "Lavoisier: Em sistema fechado, a massa se conserva."]], [["É onda mecânica:", "Som", "Luz", "Rádio", "Ondas: Som precisa de meio; luz atravessa o vácuo."], ["No vácuo a luz viaja a cerca de:", "300 mil km/s", "340 m/s", "300 km/h", "Ondas: Som precisa de meio; luz atravessa o vácuo."]], [["Ano-luz mede:", "Distância", "Tempo", "Massa", "Ano-luz: Distância que a luz percorre em um ano."], ["Luz de estrela a 4 anos-luz viajou:", "4 anos", "4 dias", "4 meses", "Ano-luz: Distância que a luz percorre em um ano."]], [["Vênus é um:", "Planeta", "Estrela", "Cometa", "Sistema Solar: Sol, planetas, planetas-anões, luas, asteroides e cometas."], ["Plutão é hoje um:", "Planeta-anão", "Planeta principal", "Satélite da Terra", "Sistema Solar: Sol, planetas, planetas-anões, luas, asteroides e cometas."]]];
 const $=document.getElementById("m"),K="missao_9ano";
-let S={nome:"",xp:0,done:[],best:0};
+let S={nome:"",xp:0,done:[],best:0,erros:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 let Q={at:0,total:0},teclas=null,ATUAL="mapa";
@@ -94,7 +95,8 @@ function home(){
  const n=document.getElementById("n");n.value=S.nome;n.oninput=()=>{S.nome=n.value;save()};
  M.forEach((x,i)=>{const lock=i>0&&!S.done.includes(i-1);btn(`${lock?"🔒":S.done.includes(i)?"✅":"▶"} ${x[0]}`,()=>mission(i),"",lock)});
  btn(`👑 Chefão: simulado final${S.best?" (recorde "+S.best+"/10)":""}`,boss,"go",S.done.length<5);
- btn("Recomeçar do zero",e=>{if(e.target.dataset.s){S={nome:"",xp:0,done:[],best:0};save();home()}else{e.target.dataset.s=1;e.target.textContent="Toque de novo para apagar o progresso"}},"");
+ if(window.RELATORIO)RELATORIO.adicionar(btn);
+ btn("Recomeçar do zero",e=>{if(e.target.dataset.s){S={nome:"",xp:0,done:[],best:0,erros:{}};save();home()}else{e.target.dataset.s=1;e.target.textContent="Toque de novo para apagar o progresso"}},"");
 }
 // O YouTube exige referrer válido: incorpora via servidor local/http; em file:// mostra a capa
 const embutir=location.protocol!=="file:";
@@ -143,7 +145,7 @@ function estudo(i){
  const iniciar=btn("⚔️ Começar o desafio",()=>{
   let fila=mix(M[i][3].flatMap(k=>B[k])),total=fila.length,certas=0,erros=0;
   const step=()=>{
-   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");btn("🗺️ Voltar ao mapa",home,"");return}
+   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");if(window.RELATORIO)RELATORIO.adicionar(btn);btn("🗺️ Voltar ao mapa",home,"");return}
    const q=fila.shift();
    Q={at:total-fila.length,total};
    ask(q,`${certas}/${total} dominadas`,ok=>{if(ok){certas++;S.xp+=10;save()}else{erros++;fila.push(q)}step()});
@@ -159,6 +161,7 @@ function ask(q,info,after,silent){
  mix([1,2,3]).forEach(k=>ops.push(btn(q[k],e=>{
   if(answered)return;answered=true;
   const ok=k===1;
+  if(!ok){const e=S.erros[q[0]]||{n:0,certa:q[1]};e.n++;e.certa=q[1];S.erros[q[0]]=e;save()}
   if(silent)return after(ok);
   e.target.className=ok?"ok":"no";
   $.insertAdjacentHTML("beforeend",`<div class="card"><p>${ok?"✅ Acertou!":"❌ A certa é: "+q[1]+". Ela voltará."}<br>${q[4]}</p></div>`);
@@ -177,7 +180,7 @@ function boss(){
  const temas=["Mendel", "Lamarck", "Seleção natural", "Conservação", "Número atômico", "Ligação iônica", "Lavoisier", "Ondas", "Ano-luz", "Sistema Solar"];
  const qs=B.map(t=>mix(t)[0]);
  const step=()=>{
-  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);btn("Voltar ao mapa",home,"");return}
+  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);if(window.RELATORIO)RELATORIO.adicionar(btn);btn("Voltar ao mapa",home,"");return}
   Q={at:n+1,total:10};
   ask(qs[n],`👑 Questão ${n+1} de 10, sem dicas`,ok=>{if(ok)pts++;else fracos.push(temas[n]);n++;step()},true);
  };step();
