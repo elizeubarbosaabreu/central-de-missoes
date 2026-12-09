@@ -41,6 +41,9 @@ progress{width:100%;accent-color:var(--amarelo)}
 
 .contrato{margin:0 0 14px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.1);border:2px solid rgba(255,210,63,.5);box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .contrato h2{margin:0 0 8px;font-size:1.2rem}
+.passo{display:inline-block;margin:0 0 8px;padding:4px 12px;border-radius:999px;background:var(--amarelo);color:var(--ink);font-size:.78rem;font-weight:bold;letter-spacing:.04em}
+.contrato h2{margin-top:0}
+
 .contrato p{margin:0 0 10px;color:#f0eaff;font-size:.92rem}
 .contrato b{color:#fff}
 .contrato .motivos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:0 0 10px;padding:0;list-style:none}
@@ -102,7 +105,8 @@ function player(v){
  return `<p class="dica-video">📺 Para assistir dentro da página, execute <b>abrir.sh</b> (servidor local). Abrindo do disco, clique na capa:</p><a target="_blank" rel="noopener" href="${url}"><img src="https://img.youtube.com/vi/${v[0]}/hqdefault.jpg" alt="Capa do vídeo ${v[1]}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px"></a>`+link;
 }
 function contrato(){
- return `<section class="contrato" aria-labelledby="contrato-titulo">
+ return `<section class="contrato" id="contrato" aria-labelledby="contrato-titulo">
+  <span class="passo">PASSO 01</span>
   <h2 id="contrato-titulo">📜 Contrato do explorador</h2>
   <p><b>📺 Não pule os vídeos — e responda aos quizzes!</b></p>
   <p>Olá, explorador! Cada vídeo guarda uma pista importante e cada quiz é como um treino de super-herói. Assistir tudo e responder com atenção faz toda a diferença na sua jornada:</p>
@@ -119,7 +123,7 @@ function contrato(){
 function mission(i){
  ATUAL=i;
  const [name,vids,sum]=M[i];
- show(`<h2>${name}</h2><p>1. Assista ao vídeo. 2. Anote 3 ideias no caderno. 3. Vença o quiz.</p>${contrato()}<div class="etapas"><a href="#videos">📺 Vídeos</a><a href="#resumo">📝 Resumo</a><a href="#quiz">⚔️ Quiz</a></div><section id="videos">`+vids.map(player).join("")+`</section><section id="resumo">`+sum.map(s=>`<div class="card"><p>${s}</p></div>`).join("")+`</section><section id="quiz"></section>`);
+ show(`<h2>${name}</h2><p>Siga os passos: <b>01</b> assine o contrato, <b>02</b> assista aos vídeos, <b>03</b> leia o resumo e anote 3 ideias, <b>04</b> vença o quiz.</p>${contrato()}<div class="etapas"><a href="#contrato">📜 01 Contrato</a><a href="#videos">📺 02 Vídeos</a><a href="#resumo">📝 03 Resumo</a><a href="#quiz">⚔️ 04 Quiz</a></div><section id="videos">`+vids.map(player).join("")+`</section><section id="resumo">`+sum.map(s=>`<div class="card"><p>${s}</p></div>`).join("")+`</section><section id="quiz"></section>`);
  const iniciar=btn("⚔️ Começar o desafio",()=>{
   let fila=mix(M[i][3].flatMap(k=>B[k])),total=fila.length,certas=0,erros=0;
   const step=()=>{
