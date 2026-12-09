@@ -32,15 +32,9 @@
   .faixa-txt{display:flex;flex-direction:column;line-height:1.25;text-align:center}
   .faixa-txt strong{color:var(--amarelo);font-size:.95rem}
   .faixa-txt span{color:#e8e0ff;font-size:.82rem}
-  .prof{display:flex;align-items:center;gap:16px;margin:16px auto 0;max-width:640px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:20px;padding:12px 18px}
-  .prof img{width:76px;height:76px;object-fit:cover;object-position:center 30%;border-radius:50%;border:3px solid var(--verde);flex:none}
-  .prof div{display:flex;flex-direction:column;gap:2px}
-  .prof b{color:var(--verde);font-size:.85rem}
-  .prof strong{font-size:1.1rem}
-  .prof span{color:#e8e0ff;font-size:.9rem}
   .aviso-local{margin:14px auto 0;max-width:640px;padding:10px 16px;border-radius:14px;background:rgba(255,210,63,.15);border:1px dashed var(--amarelo);color:#fff3c4;font-size:.88rem;text-align:center}
   .aviso-local code{background:rgba(0,0,0,.3);padding:2px 6px;border-radius:6px}
-  @media(max-width:560px){.faixa .selo{height:48px}.faixa .selo.gov{height:40px}.prof img{width:60px;height:60px}}
+  @media(max-width:560px){.faixa .selo{height:48px}.faixa .selo.gov{height:40px}}
 
   header{text-align:center;padding:26px 10px 10px}
   .logo{
@@ -142,17 +136,6 @@
     <img class="selo gov" src="images/govro.png" alt="Logo do Governo do Estado de Rondônia">
   </section>
 
-  <section class="prof" aria-label="Professor responsável">
-    <img src="images/IMG_20261014_142920.jpg" alt="Foto do professor Elizeu Barbosa Abreu">
-    <div>
-      <b>Seu guia nesta aventura:</b>
-      <strong>Prof. Elizeu Barbosa Abreu</strong>
-      <span>Ele preparou cada missão para você aprender se divertindo. Vamos juntos! 🚀</span>
-    </div>
-  </section>
-
-  <p class="aviso-local" id="avisoLocal" hidden>💡 Para assistir aos vídeos <b>dentro da página</b>, execute o arquivo <code>abrir.sh</code> (ele abre tudo pelo servidor local). Abrindo direto do disco, use o link de cada vídeo.</p>
-
   <header>
     <div class="logo"><span class="pulse">🚀</span> CENTRAL DE MISSÕES</div>
     <h1>Aventura Ciências &amp; Biologia</h1>
@@ -223,6 +206,7 @@
 
   <footer>
     Feito com 💜 para quem ama aprender. <b>Boa sorte, explorador!</b>
+    <p class="aviso-local" id="avisoLocal" hidden>💡 Para assistir aos vídeos <b>dentro da página</b>, execute o arquivo <code>abrir.sh</code> (ele abre tudo pelo servidor local). Abrindo direto do disco, use o link de cada vídeo.</p>
   </footer>
 </div>
 
