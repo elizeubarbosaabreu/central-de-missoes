@@ -37,6 +37,20 @@ progress{width:100%;accent-color:var(--amarelo)}
 .quiz-bar{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto;padding:0 16px;color:#fff3c4;font-size:.85rem}
 .quiz-bar progress{flex:1}
 .tecla-dica{text-align:center;color:#cfc4ff;font-size:.78rem;margin:2px 0 8px}
+.quiz-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.quiz-selo{display:inline-block;padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,var(--amarelo),#ff9f5a);color:var(--ink);font-size:.78rem;font-weight:bold;letter-spacing:.05em}
+.quiz-pontos{color:#fff3c4;font-size:.82rem}
+.quiz-card{margin:0 0 14px;padding:18px 20px;border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(94,200,255,.1));border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.quiz-card h2{margin:2px 0 0;text-align:left;color:#fff;font-size:1.3rem;line-height:1.35;text-shadow:none}
+.opcoes{display:grid;gap:10px}
+button.opcao{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.96);color:var(--ink);text-align:left;font-weight:600;border:2px solid transparent;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+button.opcao:hover:not(:disabled){border-color:var(--amarelo);transform:translateY(-2px);box-shadow:0 7px 0 rgba(0,0,0,.25)}
+button.opcao:disabled{opacity:1;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+button.opcao .letra{flex:0 0 34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,var(--azul),var(--verde));color:var(--ink);font-weight:bold;font-size:1rem}
+button.opcao.ok{background:var(--verde);border-color:#fff}
+button.opcao.no{background:#ff9b9b;border-color:#fff}
+.quiz-dica{text-align:center;color:#cfc4ff;font-size:.78rem;margin:12px 0 0}
+@media(max-width:560px){.quiz-card{padding:14px}.quiz-card h2{font-size:1.1rem}button.opcao{padding:10px 12px;font-size:.9rem}button.opcao .letra{flex-basis:30px;height:30px}}
 @media(max-width:560px){.navegacao{padding:6px 10px;gap:6px}.navegacao a,.navegacao button{font-size:.75rem;padding:5px 8px}}
 
 .contrato{margin:0 0 14px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.1);border:2px solid rgba(255,210,63,.5);box-shadow:0 8px 24px rgba(0,0,0,.22)}
@@ -155,22 +169,31 @@ function estudo(i){
  btn("🗺️ Voltar ao mapa",home,"");
 }
 function ask(q,info,after,silent){
- show(`<div class="quiz-bar"><span>${info}</span><progress max="${Q.total||1}" value="${Q.at||0}"></progress></div><h2>${q[0]}</h2><p class="tecla-dica">Teclas 1, 2, 3 respondem · Enter continua · Esc sai</p>`);
- btn("🚪 Sair do quiz",home,"");
+ const n=Q.at||1,total=Q.total||1;
+ show(`<div class="quiz-topo"><span class="quiz-selo">⚔️ PERGUNTA ${n} DE ${total}</span><span class="quiz-pontos">${info}</span></div><div class="quiz-bar"><progress max="${total}" value="${n}"></progress></div><div class="quiz-card"><span class="passo">DESAFIO</span><h2>${q[0]}</h2></div><div class="opcoes"></div><p class="quiz-dica">Teclas 1, 2, 3 ou A, B, C · Enter continua · Esc sai</p>`);
+ const area=$.querySelector(".opcoes");
  let answered=false,ops=[];
- mix([1,2,3]).forEach(k=>ops.push(btn(q[k],e=>{
-  if(answered)return;answered=true;
-  const ok=k===1;
-  if(!ok){const e=S.erros[q[0]]||{n:0,certa:q[1]};e.n++;e.certa=q[1];S.erros[q[0]]=e;save()}
-  if(silent)return after(ok);
-  e.target.className=ok?"ok":"no";
-  $.insertAdjacentHTML("beforeend",`<div class="card"><p>${ok?"✅ Acertou!":"❌ A certa é: "+q[1]+". Ela voltará."}<br>${q[4]}</p></div>`);
-  btn("Continuar",()=>after(ok)).scrollIntoView({block:"nearest"});
- },"")));
+ mix([1,2,3]).forEach((k,idx)=>{
+  const b=document.createElement("button");b.className="opcao";
+  const letra=document.createElement("span");letra.className="letra";letra.textContent="ABC"[idx];
+  const texto=document.createElement("span");texto.textContent=q[k];
+  b.append(letra,texto);
+  b.onclick=()=>{
+   if(answered)return;answered=true;
+   const ok=k===1;
+   if(!ok){const er=S.erros[q[0]]||{n:0,certa:q[1]};er.n++;er.certa=q[1];S.erros[q[0]]=er;save()}
+   if(silent)return after(ok);
+   [...area.children].forEach(x=>{x.disabled=true;if(x!==b)x.style.opacity=".45"});
+   b.className="opcao "+(ok?"ok":"no");
+   area.insertAdjacentHTML("afterend",`<div class="card"><p>${ok?"✅ Acertou!":"❌ A certa é: "+q[1]+". Ela voltará."}<br>${q[4]}</p></div>`);
+   btn("Continuar",()=>after(ok)).scrollIntoView({block:"nearest"});
+  };
+  ops.push(b);area.append(b);
+ });
  teclas=e=>{
   if(e.key==="Escape"){home();return}
   if(answered&&e.key==="Enter"){const c=[...$.querySelectorAll("button")].find(b=>b.textContent==="Continuar");if(c)c.click();return}
-  if(!answered&&["1","2","3"].includes(e.key)){const b=ops[+e.key-1];if(b&&!b.disabled)b.click()}
+  if(!answered){const i=["1","2","3"].indexOf(e.key),j=["a","b","c"].indexOf(e.key.toLowerCase()),k=i>=0?i:j;if(k>=0&&ops[k]&&!ops[k].disabled)ops[k].click()}
  };
  document.addEventListener("keydown",teclas);
 }
