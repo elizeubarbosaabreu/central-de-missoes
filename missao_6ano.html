@@ -26,9 +26,18 @@ progress{width:100%;accent-color:var(--amarelo)}
 .quem img{width:48px;height:48px;object-fit:cover;object-position:center 30%;border-radius:50%;border:2px solid var(--verde)}
 .quem span{font-size:.82rem;line-height:1.25;color:#e8e0ff}
 .quem b{color:var(--amarelo);font-size:.9rem}
-.voltar{text-align:center;margin:0 auto;max-width:760px;padding:0 16px}
-.voltar a{color:var(--verde);font-size:.85rem;text-decoration:none;border-bottom:1px dashed}
 @media(max-width:560px){.cabecalho img.escola{height:42px}.cabecalho img.gov{height:32px}.quem img{width:40px;height:40px}}
+
+.navegacao{position:sticky;top:0;z-index:20;max-width:760px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:rgba(15,16,48,.94);border-radius:0 0 16px 16px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.navegacao a,.navegacao button{display:inline-block;width:auto;margin:0;padding:6px 11px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:.82rem;text-decoration:none;box-shadow:none;border:1px solid rgba(255,255,255,.18)}
+.navegacao button.atual{background:var(--amarelo);color:var(--ink);font-weight:bold}
+.navegacao button:disabled{opacity:.35}
+.etapas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 10px}
+.etapas a{font-size:.8rem;padding:6px 12px;border-radius:999px;background:rgba(94,242,165,.18);color:var(--verde);text-decoration:none;border:1px solid rgba(94,242,165,.4)}
+.quiz-bar{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto;padding:0 16px;color:#fff3c4;font-size:.85rem}
+.quiz-bar progress{flex:1}
+.tecla-dica{text-align:center;color:#cfc4ff;font-size:.78rem;margin:2px 0 8px}
+@media(max-width:560px){.navegacao{padding:6px 10px;gap:6px}.navegacao a,.navegacao button{font-size:.75rem;padding:5px 8px}}
 </style></head><body>
 <div class="cabecalho">
   <img class="escola" src="images/paulofreire.png" alt="Logo da Escola Prof. Paulo Freire">
@@ -38,7 +47,7 @@ progress{width:100%;accent-color:var(--amarelo)}
   </div>
   <img class="gov" src="images/govro.png" alt="Logo do Governo do Estado de Rondônia">
 </div>
-<p class="voltar"><a href="index.html">🏠 Voltar à central de missões</a></p>
+<nav class="navegacao" id="nav" aria-label="Navegação das missões"></nav>
 <main id="m"></main>
 <script>
 // Missão: nome, [vídeos: id, título], resumos
@@ -49,10 +58,19 @@ const $=document.getElementById("m"),K="missao_6ano";
 let S={nome:"",xp:0,done:[],best:0};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let Q={at:0,total:0},teclas=null,ATUAL="mapa";
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-function show(html){$.innerHTML=html;scrollTo(0,0)}
+function show(html){if(teclas){document.removeEventListener("keydown",teclas);teclas=null}$.innerHTML=html;scrollTo(0,0);nav()}
 function btn(text,fn,cls="go",off){const b=document.createElement("button");b.textContent=text;b.className=cls;b.disabled=off;b.onclick=fn;$.append(b);return b}
+function nav(){
+ const el=document.getElementById("nav");
+ el.innerHTML=`<a href="index.html">🏠 Central</a><button onclick="home()">🗺️ Mapa</button>`+M.map((x,i)=>{
+  const lock=i>0&&!S.done.includes(i-1);
+  return `<button ${lock?"disabled":""} class="${ATUAL===i?"atual":""}" onclick="mission(${i})" title="${x[0]}">${S.done.includes(i)?"✅":lock?"🔒":"▶"} ${i+1}</button>`;
+ }).join("")+`<button onclick="boss()" ${S.done.length<M.length?"disabled":""} class="${ATUAL==="boss"?"atual":""}">👑</button>`;
+}
 function home(){
+ ATUAL="mapa";
  show(`<h1>🚀 Missão Ciências 6º ano</h1><h2>⭐ ${S.xp} XP · ${S.done.length}/5 missões</h2><progress max="5" value="${S.done.length}"></progress><input id="n" placeholder="Seu nome" aria-label="Seu nome">`);
  const n=document.getElementById("n");n.value=S.nome;n.oninput=()=>{S.nome=n.value;save()};
  M.forEach((x,i)=>{const lock=i>0&&!S.done.includes(i-1);btn(`${lock?"🔒":S.done.includes(i)?"✅":"▶"} ${x[0]}`,()=>mission(i),"",lock)});
@@ -69,36 +87,47 @@ function player(v){
  return `<p class="dica-video">📺 Para assistir dentro da página, execute <b>abrir.sh</b> (servidor local). Abrindo do disco, clique na capa:</p><a target="_blank" rel="noopener" href="${url}"><img src="https://img.youtube.com/vi/${v[0]}/hqdefault.jpg" alt="Capa do vídeo ${v[1]}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px"></a>`+link;
 }
 function mission(i){
+ ATUAL=i;
  const [name,vids,sum]=M[i];
- show(`<h2>${name}</h2><p>1. Assista a um vídeo indicado pelo professor. 2. Anote 3 ideias no caderno. 3. Vença o quiz.</p>`+vids.map(player).join("")+sum.map(s=>`<div class="card"><p>${s}</p></div>`).join(""));
- btn("⚔️ Começar o desafio",()=>{
+ show(`<h2>${name}</h2><p>1. Assista ao vídeo. 2. Anote 3 ideias no caderno. 3. Vença o quiz.</p><div class="etapas"><a href="#videos">📺 Vídeos</a><a href="#resumo">📝 Resumo</a><a href="#quiz">⚔️ Quiz</a></div><section id="videos">`+vids.map(player).join("")+`</section><section id="resumo">`+sum.map(s=>`<div class="card"><p>${s}</p></div>`).join("")+`</section><section id="quiz"></section>`);
+ document.getElementById("quiz").append(btn("⚔️ Começar o desafio",()=>{
   let fila=mix(M[i][3].flatMap(k=>B[k])),total=fila.length,certas=0,erros=0;
   const step=()=>{
-   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);btn("Voltar ao mapa",home);return}
+   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");btn("🗺️ Voltar ao mapa",home,"");return}
    const q=fila.shift();
+   Q={at:total-fila.length,total};
    ask(q,`${certas}/${total} dominadas`,ok=>{if(ok){certas++;S.xp+=10;save()}else{erros++;fila.push(q)}step()});
   };step();
- });
- btn("Voltar ao mapa",home,"");
+ }));
+ btn("🗺️ Voltar ao mapa",home,"");
 }
 function ask(q,info,after,silent){
- show(`<p>${info}</p><h2>${q[0]}</h2>`);
- let answered=false;
- mix([1,2,3]).forEach(k=>btn(q[k],e=>{
+ show(`<div class="quiz-bar"><span>${info}</span><progress max="${Q.total||1}" value="${Q.at||0}"></progress></div><h2>${q[0]}</h2><p class="tecla-dica">Teclas 1, 2, 3 respondem · Enter continua · Esc sai</p>`);
+ btn("🚪 Sair do quiz",home,"");
+ let answered=false,ops=[];
+ mix([1,2,3]).forEach(k=>ops.push(btn(q[k],e=>{
   if(answered)return;answered=true;
   const ok=k===1;
   if(silent)return after(ok);
   e.target.className=ok?"ok":"no";
   $.insertAdjacentHTML("beforeend",`<div class="card"><p>${ok?"✅ Acertou!":"❌ A certa é: "+q[1]+". Ela voltará."}<br>${q[4]}</p></div>`);
   btn("Continuar",()=>after(ok)).scrollIntoView({block:"nearest"});
- },""));
+ },"")));
+ teclas=e=>{
+  if(e.key==="Escape"){home();return}
+  if(answered&&e.key==="Enter"){const c=[...$.querySelectorAll("button")].find(b=>b.textContent==="Continuar");if(c)c.click();return}
+  if(!answered&&["1","2","3"].includes(e.key)){const b=ops[+e.key-1];if(b&&!b.disabled)b.click()}
+ };
+ document.addEventListener("keydown",teclas);
 }
 function boss(){
+ ATUAL="boss";
  let n=0,pts=0,fracos=[];
  const temas=["Camadas da Terra", "Solo", "Mudanças de estado", "Ar", "Estações", "Células", "Organização", "Ato reflexo", "Misturas", "Plásticos"];
  const qs=B.map(t=>mix(t)[0]);
  const step=()=>{
   if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);btn("Voltar ao mapa",home,"");return}
+  Q={at:n+1,total:10};
   ask(qs[n],`👑 Questão ${n+1} de 10, sem dicas`,ok=>{if(ok)pts++;else fracos.push(temas[n]);n++;step()},true);
  };step();
 }
