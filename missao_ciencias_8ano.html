@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Missão Ciências | Ciências 8º ano</title>
+<style>
+:root{--bg1:#1b1044;--bg2:#2d1b6b;--bg3:#0f2a5a;--amarelo:#ffd23f;--rosa:#ff6ba9;--verde:#5ef2a5;--azul:#5ec8ff;--ink:#1b1044}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font:18px/1.5 "Trebuchet MS",Verdana,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2) 50%,var(--bg3));background-attachment:fixed}
+main{max-width:760px;margin:auto;padding:16px 16px 60px}
+h1,h2{color:var(--amarelo);text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+h1{font-size:2.2rem}
+button,input,a.b{font:inherit;display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px 16px;border:0;border-radius:16px;background:#fff;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .12s,box-shadow .12s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+button.go{background:linear-gradient(135deg,var(--amarelo),#ff9f5a);text-align:center;font-weight:bold}
+button:disabled{opacity:.5;cursor:default;box-shadow:none}
+button.ok{background:var(--verde);opacity:1}button.no{background:#ff9b9b;opacity:1}
+.card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-left:5px solid var(--verde);border-radius:16px;padding:10px 18px;margin:12px 0}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);background:#000}
+a{color:var(--verde)}
+progress{width:100%;accent-color:var(--amarelo)}
+.dica-video{background:rgba(255,210,63,.15);border:1px dashed var(--amarelo);border-radius:12px;padding:10px 14px;color:#fff3c4;font-size:.9rem}
+.cabecalho{max-width:760px;margin:0 auto;padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cabecalho img.escola{height:54px;width:auto;background:#fff;border-radius:8px;padding:3px}
+.cabecalho img.gov{height:40px;width:auto;background:#fff;border-radius:8px;padding:3px}
+.quem{display:flex;align-items:center;gap:10px}
+.quem img{width:48px;height:48px;object-fit:cover;object-position:center 30%;border-radius:50%;border:2px solid var(--verde)}
+.quem span{font-size:.82rem;line-height:1.25;color:#e8e0ff}
+.quem b{color:var(--amarelo);font-size:.9rem}
+.voltar{text-align:center;margin:0 auto;max-width:760px;padding:0 16px}
+.voltar a{color:var(--verde);font-size:.85rem;text-decoration:none;border-bottom:1px dashed}
+@media(max-width:560px){.cabecalho img.escola{height:42px}.cabecalho img.gov{height:32px}.quem img{width:40px;height:40px}}
+</style></head><body>
+<div class="cabecalho">
+  <img class="escola" src="images/paulofreire.png" alt="Logo da Escola Prof. Paulo Freire">
+  <div class="quem">
+    <img src="images/IMG_20261014_142920.jpg" alt="Foto do professor Elizeu Barbosa Abreu">
+    <span><b>Prof. Elizeu Barbosa Abreu</b><br>Escola Prof. Paulo Freire · Rondônia</span>
+  </div>
+  <img class="gov" src="images/govro.png" alt="Logo do Governo do Estado de Rondônia">
+</div>
+<p class="voltar"><a href="index.html">🏠 Voltar à central de missões</a></p>
+<main id="m"></main>
+<script>
+// Missão: nome, [vídeos: id, título], resumos
+const M=[
+["🐣 Reprodução",[["dp3qjk-t8vg","Reprodução sexuada e assexuada (Ana Duarte)"]],["Assexuada: um genitor, descendentes geneticamente iguais. Sexuada: união de gametas, mais variação.","Fecundação interna protege gametas contra a desidratação. A externa costuma ocorrer na água."],[0,1]],
+["🩺 Ciclo, prevenção e HIV",[["KTp4U29ctCA","Métodos contraceptivos e de prevenção"],["hOlm6afHcTw","ISTs e contraceptivos (Prof. Eymael)"]],["Ovulação por volta da metade do ciclo (varia). Sem fecundação, vem a menstruação.","Camisinha é barreira: previne gravidez e ISTs.","HIV ataca a imunidade. Há tratamento gratuito no SUS; sem ele, pode evoluir para aids."],[2,3,4]],
+["🌍 Estações, tempo e clima",[["ESvXGN0t9nI","Como ocorrem as estações do ano"],["Hb4TefWWKuM","Tempo e clima (Brasil Escola)"]],["Estações: eixo inclinado + translação. Os hemisférios têm estações opostas.","Tempo: horas ou dias. Clima: padrão observado por cerca de 30 anos."],[5,6]],
+["⚡ Eletricidade",[["sPYnNDtYj18","Condutores e isolantes"],["A8SmeHNn6KI","Cálculo do consumo de energia"]],["Cobre conduz; plástico e borracha isolam.","Energia (kWh) = potência (kW) × tempo (h)."],[7,8]],
+["💨 Fontes de energia",[["x7vmq92QjyE","Fontes renováveis"]],["Renováveis: água, vento, sol, biomassa. Não renováveis: petróleo, carvão, gás.","Hidrelétricas podem alagar áreas e afetar comunidades."],[9]]];
+// 10 temas (2 por missão): pergunta|certa|errada|errada|explicação
+const B=`Brotamento e regeneração que gera novo ser são reprodução:|Assexuada|Sexuada|Por fecundação externa|Não há união de gametas.
+Na reprodução sexuada há:|União de gametas|Sempre um só genitor|Apenas clones|Isso aumenta a variação.
+Descendentes da reprodução assexuada costumam ser:|Geneticamente idênticos ao genitor|Muito diferentes entre si|Filhos de dois genitores|Só mutações geram diferenças.
+#A fecundação interna ocorre:|Dentro do corpo da fêmea|Sempre na água|Fora dos dois corpos|O encontro dos gametas é interno.
+Em terra, a fecundação interna ajuda a:|Evitar a desidratação dos gametas|Dispensar espermatozoides|Gerar clones|O corpo mantém o meio úmido.
+Muitos animais de fecundação externa:|Liberam gametas na água|Põem gametas no solo seco|Não produzem gametas|É comum em peixes e sapos.
+#A ovulação é:|A liberação do ovócito pelo ovário|A descamação do útero|A união dos gametas|Ocorre perto da metade do ciclo.
+Sem fecundação, normalmente:|Ocorre a menstruação|Forma-se o embrião|O ovário deixa de existir|O revestimento do útero descama.
+O ciclo menstrual é regulado por:|Hormônios|Vitaminas apenas|Anticorpos apenas|Estrogênio e progesterona participam.
+#A camisinha é um método:|De barreira|Hormonal|Cirúrgico|Impede o contato com os fluidos.
+Qual protege contra ISTs?|Preservativo|Pílula|Tabelinha|Pílula não evita infecções.
+A pílula anticoncepcional age principalmente:|Impedindo a ovulação|Matando vírus|Como barreira física|Age por hormônios.
+#O HIV ataca:|O sistema imunitário|Somente os ossos|Somente a pele|A defesa do corpo enfraquece.
+Ter HIV é o mesmo que ter aids?|Não, aids é a fase avançada|Sim, sempre|Sim, logo no primeiro dia|O tratamento evita a evolução.
+O HIV NÃO se transmite por:|Abraço|Relação sem preservativo|Agulha compartilhada|Convívio social não transmite.
+#A principal causa das estações é:|A inclinação do eixo da Terra|A distância até o Sol|As fases da Lua|Muda a incidência de luz.
+Verão no hemisfério Sul significa, no Norte:|Inverno|Verão|Noite o ano todo|Estações opostas.
+Qual movimento leva um ano?|Translação|Rotação|Maré|É a volta ao redor do Sol.
+#"Vai chover hoje à tarde" fala de:|Tempo|Clima|Estação espacial|É um período curto.
+O clima de um lugar é definido com dados de:|Cerca de 30 anos|Um dia|Uma semana|São necessários longos registros.
+"A região é quente e úmida" descreve:|O clima|O tempo desta hora|Uma fase da Lua|É o padrão habitual.
+#O fio é de cobre porque ele:|Conduz bem a corrente|Isola a corrente|Não aquece nunca|Metais são bons condutores.
+A capa de plástico serve para:|Isolar e evitar choques|Aumentar a corrente|Gerar energia|Plástico é isolante.
+Qual é isolante elétrico?|Borracha|Alumínio|Cobre|Dificulta a passagem de cargas.
+#Um chuveiro de 5 kW ligado 2 h consome:|10 kWh|2,5 kWh|7 kWh|5 × 2 = 10.
+1 watt equivale a:|1 joule por segundo|1 joule por hora|1 volt por metro|Potência é energia por tempo.
+O consumo depende de:|Potência e tempo de uso|Marca e cor|Apenas do tamanho|Quanto mais de cada, mais energia.
+#Qual par é renovável?|Solar e eólica|Carvão e petróleo|Gás e carvão|Repõem-se naturalmente.
+Um impacto de hidrelétricas é:|Alagamento de grandes áreas|Queima de carvão para girar turbinas|Fim da água do planeta|Afeta ambientes e comunidades.
+Termelétrica a carvão:|Emite gases do efeito estufa|Usa fonte renovável|Não polui|Queima combustível fóssil.`.split("#").map(t=>t.trim().split("\n").map(l=>l.split("|")));
+const $=document.getElementById("m"),K="missaoCiencias8";
+let S={nome:"",xp:0,done:[],best:0};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function show(html){$.innerHTML=html;scrollTo(0,0)}
+function btn(text,fn,cls="go",off){const b=document.createElement("button");b.textContent=text;b.className=cls;b.disabled=off;b.onclick=fn;$.append(b);return b}
+function home(){
+ show(`<h1>🚀 Missão Ciências 8º ano</h1><h2>⭐ ${S.xp} XP · ${S.done.length}/5 missões</h2><progress max="5" value="${S.done.length}"></progress><input id="n" placeholder="Seu nome" aria-label="Seu nome">`);
+ const n=document.getElementById("n");n.value=S.nome;n.oninput=()=>{S.nome=n.value;save()};
+ M.forEach((x,i)=>{const lock=i>0&&!S.done.includes(i-1);btn(`${lock?"🔒":S.done.includes(i)?"✅":"▶"} ${x[0]}`,()=>mission(i),"",lock)});
+ btn(`👑 Chefão: simulado final${S.best?" (recorde "+S.best+"/10)":""}`,boss,"go",S.done.length<5);
+ btn("Recomeçar do zero",e=>{if(e.target.dataset.s){S={nome:"",xp:0,done:[],best:0};save();home()}else{e.target.dataset.s=1;e.target.textContent="Toque de novo para apagar o progresso"}},"");
+}
+// O YouTube exige referrer válido: incorpora via servidor local/http; em file:// mostra a capa
+const embutir=location.protocol!=="file:";
+function player(v){
+ const url="https://www.youtube.com/watch?v="+v[0];
+ const link=`<p><a target="_blank" rel="noopener" href="${url}">▶ ${v[1]}: assistir no YouTube</a></p>`;
+ if(embutir)return `<iframe src="https://www.youtube-nocookie.com/embed/${v[0]}" title="${v[1]}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`+link;
+ return `<p class="dica-video">📺 Para assistir dentro da página, execute <b>abrir.sh</b> (servidor local). Abrindo do disco, clique na capa:</p><a target="_blank" rel="noopener" href="${url}"><img src="https://img.youtube.com/vi/${v[0]}/hqdefault.jpg" alt="Capa do vídeo ${v[1]}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px"></a>`+link;
+}
+function mission(i){
+ const [name,vids,sum]=M[i];
+ show(`<h2>${name}</h2><p>1. Assista. 2. Anote 3 ideias no caderno. 3. Vença o quiz.</p>`+vids.map(player).join("")+sum.map(s=>`<div class="card"><p>${s}</p></div>`).join(""));
+ btn("⚔️ Começar o desafio",()=>{
+  let fila=mix(M[i][3].flatMap(k=>B[k])),total=fila.length,certas=0,erros=0;
+  const step=()=>{
+   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);btn("Voltar ao mapa",home);return}
+   const q=fila.shift();
+   ask(q,`${certas}/${total} dominadas`,ok=>{if(ok){certas++;S.xp+=10;save()}else{erros++;fila.push(q)}step()});
+  };step();
+ });
+ btn("Voltar ao mapa",home,"");
+}
+function ask(q,info,after,silent){
+ show(`<p>${info}</p><h2>${q[0]}</h2>`);
+ let answered=false;
+ mix([1,2,3]).forEach(k=>btn(q[k],e=>{
+  if(answered)return;answered=true;
+  const ok=k===1;
+  if(silent)return after(ok);
+  e.target.className=ok?"ok":"no";
+  $.insertAdjacentHTML("beforeend",`<div class="card"><p>${ok?"✅ Acertou!":"❌ A certa é: "+q[1]+". Ela voltará."}<br>${q[4]}</p></div>`);
+  btn("Continuar",()=>after(ok)).scrollIntoView({block:"nearest"});
+ },""));
+}
+function boss(){
+ let n=0,pts=0,fracos=[];
+ const temas=["Reprodução assexuada e sexuada","Fecundação","Ciclo menstrual","Preservativos","HIV e aids","Estações","Tempo e clima","Condutores","Consumo de energia","Fontes de energia"];
+ const qs=B.map(t=>mix(t)[0]);
+ const step=()=>{
+  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);btn("Voltar ao mapa",home,"");return}
+  ask(qs[n],`👑 Questão ${n+1} de 10, sem dicas`,ok=>{if(ok)pts++;else fracos.push(temas[n]);n++;step()},true);
+ };step();
+}
+home();
+</script></body></html>
