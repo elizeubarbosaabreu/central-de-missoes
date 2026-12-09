@@ -193,7 +193,7 @@ function estudo(i){
  const iniciar=btn("⚔️ Começar o desafio",()=>{
   let fila=mix([...B[2*i],...B[2*i+1]]),total=fila.length,certas=0,erros=0;
   const step=()=>{
-   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");if(window.BADGE)BADGE.adicionar(btn,{nome:S.nome,titulo:name,modulo:i+1,total:M.length,estrelas:erros?erros<3?2:1:3,xp:S.xp});btn("🗺️ Voltar ao mapa",home,"");return}
+   if(!fila.length){if(!S.done.includes(i)){S.done.push(i);S.xp+=60}save();show(`<h1>${erros?erros<3?"⭐⭐":"⭐":"⭐⭐⭐"}</h1><h2>Missão vencida!</h2><p>Erros: ${erros}. Explique em voz alta o que aprendeu.</p>`);if(i+1<M.length)btn("➡️ Próxima missão",()=>mission(i+1),"go");if(window.BADGE)BADGE.celebrar(btn,{nome:S.nome,titulo:name,modulo:i+1,total:M.length,estrelas:erros?erros<3?2:1:3,xp:S.xp});btn("🗺️ Voltar ao mapa",home,"");return}
    const q=fila.shift();
    Q={at:total-fila.length,total};
    ask(q,`${certas}/${total} dominadas`,ok=>{if(ok){certas++;S.xp+=10;save()}else{erros++;fila.push(q)}step()});
@@ -238,7 +238,7 @@ function boss(){
  const temas=["Método científico","Terra primitiva","Origem da vida","Água e carboidratos","Fotossíntese","Cadeia alimentar","Energia","Radiação","Biodiversidade","Saneamento"];
  const qs=B.map(t=>mix(t)[0]);
  const step=()=>{
-  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);if(window.BADGE)BADGE.adicionar(btn,{nome:S.nome,titulo:"Chefão final",final:true,estrelas:pts>=8?3:pts>=6?2:1,xp:S.xp});if(window.RELATORIO)RELATORIO.adicionar(btn);btn("Voltar ao mapa",home,"");return}
+  if(n===10){S.best=Math.max(S.best,pts);save();show(`<h1>${pts>=8?"🏆":pts>=6?"💪":"📚"} ${pts}/10</h1><h2 id="who"></h2><div class="card"><p>${fracos.length?"Revise antes da prova: "+fracos.join(", ")+".":"Você acertou todos os temas!"}</p></div><p>Mostre esta tela ao professor.</p>`);document.getElementById("who").textContent=S.nome;btn("Tentar de novo",boss);if(window.BADGE)BADGE.celebrar(btn,{nome:S.nome,titulo:"Chefão final",final:true,estrelas:pts>=8?3:pts>=6?2:1,xp:S.xp});if(window.RELATORIO)RELATORIO.adicionar(btn);btn("Voltar ao mapa",home,"");return}
   Q={at:n+1,total:10};
   ask(qs[n],`👑 Questão ${n+1} de 10, sem dicas`,ok=>{if(ok)pts++;else fracos.push(temas[n]);n++;step()},true);
  };step();

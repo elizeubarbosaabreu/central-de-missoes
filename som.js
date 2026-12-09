@@ -37,13 +37,20 @@
    nota(c,233.08,.14,.30,"sine",.15);
   }
  }
+ function fanfare(){
+  if(!ligado)return;
+  const c=contexto();if(!c)return;
+  [[523.25,0],[659.25,.09],[783.99,.18],[1046.5,.28]].forEach(n=>nota(c,n[0],n[1],.35,"triangle",.16));
+  [523.25,783.99,1046.5].forEach(f=>nota(c,f,.40,.55,"sine",.11));
+  nota(c,1567.98,.52,.35,"sine",.07);
+ }
  function alternar(btn){
   ligado=!ligado;
   try{localStorage.setItem(CHAVE,ligado?"1":"0")}catch(e){}
   if(btn)btn.textContent=ligado?"🔊 Som ligado":"🔇 Som desligado";
  }
  window.SOM={
-  tocar,alternar,
+  tocar,fanfare,alternar,
   botao(){return `<button type="button" class="som-btn" onclick="SOM.alternar(this)" title="Ligar ou desligar os sons do quiz">${ligado?"🔊 Som ligado":"🔇 Som desligado"}</button>`}
  };
 })();
