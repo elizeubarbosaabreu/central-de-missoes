@@ -67,6 +67,7 @@ progress{width:100%;accent-color:var(--amarelo)}
 </div>
 <nav class="navegacao" id="nav" aria-label="Navegação das missões"></nav>
 <main id="m"></main>
+<script src="aventura.js"></script>
 <script>
 // Missão: nome, [vídeos: id, título], resumos
 const M=[["Terra e solo", [["", "Ciências Terra e solo videoaula"]], ["Núcleo no centro, manto no meio, crosta por fora.", "Minerais, água, ar e matéria orgânica."], [0, 1]], ["Água e ar", [["", "Ciências Água e ar videoaula"]], ["Evaporação: de líquido para gás.", "Cerca de 78% nitrogênio e 21% oxigênio."], [2, 3]], ["Estações e células", [["", "Ciências Estações e células videoaula"]], ["Eixo inclinado durante a volta ao redor do Sol.", "Vegetais têm parede celular e cloroplastos."], [4, 5]], ["Corpo humano", [["", "Ciências Corpo humano videoaula"]], ["Célula, tecido, órgão, sistema.", "Resposta rápida comandada pela medula."], [6, 7]], ["Misturas e resíduos", [["", "Ciências Misturas e resíduos videoaula"]], ["Água e óleo não se misturam; o óleo fica em cima.", "Sintéticos, do petróleo, demoram a degradar."], [8, 9]]];
@@ -120,10 +121,25 @@ function contrato(){
   <label class="aceite"><input type="checkbox" id="aceite"> ✅ Li e concordo: vou assistir aos vídeos e responder aos quizzes.</label>
  </section>`;
 }
+function missaoAtual(i){const a=window.AVENTURA&&AVENTURA[K];return a&&a[i]}
 function mission(i){
  ATUAL=i;
- const [name,vids,sum]=M[i];
- show(`<h2>${name}</h2><p>Siga os passos: <b>01</b> assine o contrato, <b>02</b> assista aos vídeos, <b>03</b> leia o resumo e anote 3 ideias, <b>04</b> vença o quiz.</p>${contrato()}<div class="etapas"><a href="#contrato">📜 01 Contrato</a><a href="#videos">📺 02 Vídeos</a><a href="#resumo">📝 03 Resumo</a><a href="#quiz">⚔️ 04 Quiz</a></div><section id="videos">`+vids.map(player).join("")+`</section><section id="resumo">`+sum.map(s=>`<div class="card"><p>${s}</p></div>`).join("")+`</section><section id="quiz"></section>`);
+ const [name]=M[i];
+ show(`<h2>${name}</h2><p class="etapas-intro">Antes de decolar, assine o contrato da aventura. Depois vem o estudo e, por fim, as atividades.</p>${contrato()}`);
+ const n=document.getElementById("n"),aceite=document.getElementById("aceite");
+ const iniciar=btn("🚀 Assinar e seguir para o estudo",()=>estudo(i),"go",true);
+ n.value=S.nome;
+ const validar=()=>iniciar.disabled=!(n.value.trim()&&aceite.checked);
+ n.oninput=()=>{S.nome=n.value;save();validar()};
+ aceite.onchange=validar;
+ validar();
+ btn("🗺️ Voltar ao mapa",home,"");
+}
+function estudo(i){
+ ATUAL=i;
+ const [name,vids,sum]=M[i],av=missaoAtual(i);
+ const temas=av&&av.temas?av.temas.map((x,k)=>`<article class="tema"><span class="passo">CAPÍTULO ${String(k+1).padStart(2,"0")}</span><h3>${x.titulo}</h3>${x.texto.map(p=>`<p>${p}</p>`).join("")}<div class="links">${x.links.map(l=>`<a target="_blank" rel="noopener" href="${l[1]}">🔗 ${l[0]}</a>`).join("")}</div></article>`).join(""):"";
+ show(`<h2>${name}</h2><p class="etapas-intro">PASSO 02 · Estude e siga as pistas. PASSO 03 · Anote 3 ideias. PASSO 04 · Vença o quiz.</p><div class="etapas"><a href="#historia">🧭 História</a><a href="#videos">📺 Vídeos</a><a href="#conteudo">📖 Capítulos</a><a href="#resumo">📝 Resumo</a><a href="#quiz">⚔️ Quiz</a></div><section id="historia" class="historia">${av?`<span class="passo">A AVENTURA</span><p>${av.historia}</p>`:""}</section><section id="videos">`+vids.map(player).join("")+`</section><section id="conteudo"><h2 class="capitulos-titulo">📖 Capítulos da aventura</h2><p class="etapas-intro">Cada capítulo explica um tema da missão antes do quiz. Leia com calma, explore os links e anote suas descobertas.</p>${temas}</section><section id="resumo">`+sum.map(s=>`<div class="card"><p>${s}</p></div>`).join("")+`</section><section id="quiz"></section>`);
  const iniciar=btn("⚔️ Começar o desafio",()=>{
   let fila=mix(M[i][3].flatMap(k=>B[k])),total=fila.length,certas=0,erros=0;
   const step=()=>{
@@ -134,12 +150,7 @@ function mission(i){
   };step();
  });
  document.getElementById("quiz").append(iniciar);
- const n=document.getElementById("n"),aceite=document.getElementById("aceite");
- n.value=S.nome;
- const validar=()=>iniciar.disabled=!(n.value.trim()&&aceite.checked);
- n.oninput=()=>{S.nome=n.value;save();validar()};
- aceite.onchange=validar;
- validar();
+ btn("📜 Rever o contrato",()=>mission(i),"");
  btn("🗺️ Voltar ao mapa",home,"");
 }
 function ask(q,info,after,silent){

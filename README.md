@@ -13,6 +13,7 @@ Site educativo com 6 missões de Biologia e Ciências (1º, 2º, 6º, 7º, 8º e
 
 - `index.html` — página inicial com as 6 missões
 - `missao_*.html` — páginas das missões (progresso salvo no `localStorage`)
+- `aventura.js` — história, capítulos explicativos e links de cada missão
 - `images/` — foto do professor e logos da escola e do estado
 - `abrir.sh` — iniciador do servidor local
 
