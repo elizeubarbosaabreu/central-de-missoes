@@ -84,6 +84,7 @@ button.opcao.no{background:#ff9b9b;border-color:#fff}
 <script src="aventura.js"></script>
 <script src="relatorio.js"></script>
 <script src="badge.js"></script>
+<script src="som.js"></script>
 <script>
 // Missão: nome, [vídeos: id, título], resumos
 const M=[["Terra e solo", [["", "Ciências Terra e solo videoaula"]], ["Núcleo no centro, manto no meio, crosta por fora.", "Minerais, água, ar e matéria orgânica."], [0, 1]], ["Água e ar", [["", "Ciências Água e ar videoaula"]], ["Evaporação: de líquido para gás.", "Cerca de 78% nitrogênio e 21% oxigênio."], [2, 3]], ["Estações e células", [["", "Ciências Estações e células videoaula"]], ["Eixo inclinado durante a volta ao redor do Sol.", "Vegetais têm parede celular e cloroplastos."], [4, 5]], ["Corpo humano", [["", "Ciências Corpo humano videoaula"]], ["Célula, tecido, órgão, sistema.", "Resposta rápida comandada pela medula."], [6, 7]], ["Misturas e resíduos", [["", "Ciências Misturas e resíduos videoaula"]], ["Água e óleo não se misturam; o óleo fica em cima.", "Sintéticos, do petróleo, demoram a degradar."], [8, 9]]];
@@ -170,7 +171,7 @@ function estudo(i){
 }
 function ask(q,info,after,silent){
  const n=Q.at||1,total=Q.total||1;
- show(`<div class="quiz-topo"><span class="quiz-selo">⚔️ PERGUNTA ${n} DE ${total}</span><span class="quiz-pontos">${info}</span></div><div class="quiz-bar"><progress max="${total}" value="${n}"></progress></div><div class="quiz-card"><span class="passo">DESAFIO</span><h2>${q[0]}</h2></div><div class="opcoes"></div><p class="quiz-dica">Teclas 1, 2, 3 ou A, B, C · Enter continua · Esc sai</p>`);
+ show(`<div class="quiz-topo"><span class="quiz-selo">⚔️ PERGUNTA ${n} DE ${total}</span><span class="quiz-pontos">${info}</span>${window.SOM?SOM.botao():""}</div><div class="quiz-bar"><progress max="${total}" value="${n}"></progress></div><div class="quiz-card"><span class="passo">DESAFIO</span><h2>${q[0]}</h2></div><div class="opcoes"></div><p class="quiz-dica">Teclas 1, 2, 3 ou A, B, C · Enter continua · Esc sai</p>`);
  const area=$.querySelector(".opcoes");
  let answered=false,ops=[];
  mix([1,2,3]).forEach((k,idx)=>{
@@ -181,6 +182,7 @@ function ask(q,info,after,silent){
   b.onclick=()=>{
    if(answered)return;answered=true;
    const ok=k===1;
+   if(window.SOM)SOM.tocar(ok);
    if(!ok){const er=S.erros[q[0]]||{n:0,certa:q[1]};er.n++;er.certa=q[1];S.erros[q[0]]=er;save()}
    if(silent)return after(ok);
    [...area.children].forEach(x=>{x.disabled=true;if(x!==b)x.style.opacity=".45"});
